@@ -1,0 +1,39 @@
+import sqlite3
+from pathlib import Path
+
+from daily_summary.sources.hacker_news import Article
+
+DB_PATH = Path("data/daily_summary.db")
+
+CREATE_TABLE = """
+CREATE TABLE IF NOT EXISTS articles (
+    story_id    INTEGER PRIMARY KEY,
+    topic       TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    url         TEXT NOT NULL,
+    points      INTEGER NOT NULL,
+    created_at  TEXT NOT NULL,
+    content     TEXT,
+    notified_at TEXT
+)
+"""
+
+INSERT = """
+INSERT INTO articles (story_id, topic, title, url, points, created_at, content)
+VALUES (:story_id, :topic, :title, :url, :points, :created_at, :content)
+ON CONFLICT (story_id) DO NOTHING
+"""
+
+
+def connect() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(CREATE_TABLE)
+    return conn
+
+
+def save(
+    conn: sqlite3.Connection, topic: str, article: Article, content: str | None
+) -> None:
+    with conn:
+        conn.execute(INSERT, {**article, "topic": topic, "content": content})

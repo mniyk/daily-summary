@@ -1,7 +1,10 @@
+from contextlib import closing
+
 from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
 from crawl4ai.content_filter_strategy import PruningContentFilterLXML
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
+from daily_summary import store
 from daily_summary.sources import hacker_news
 
 CONFIG = CrawlerRunConfig(
@@ -23,10 +26,11 @@ async def fetch(crawler: AsyncWebCrawler, url: str) -> str | None:
 
 
 async def crawl() -> None:
-    async with AsyncWebCrawler() as crawler:
-        for query in ["AI", "Python", "Rust"]:
-            articles = hacker_news.filter_articles(hacker_news.fetch(query))
+    with closing(store.connect()) as conn:
+        async with AsyncWebCrawler() as crawler:
+            for query in ["AI", "Python", "Rust"]:
+                articles = hacker_news.filter_articles(hacker_news.fetch(query))
 
-            for article in articles:
-                content = await fetch(crawler, article["url"])
-                print(article["title"], len(content) if content else None)
+                for article in articles:
+                    content = await fetch(crawler, article["url"])
+                    store.save(conn, query, article, content)
