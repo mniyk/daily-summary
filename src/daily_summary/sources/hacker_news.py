@@ -11,7 +11,7 @@ JST = timezone(timedelta(hours=9))
 
 class Article(TypedDict):
     title: str
-    url: str | None
+    url: str
     story_id: int
     created_at: str
     points: int
@@ -36,7 +36,7 @@ def fetch(query: str) -> list[Article]:
     parameters = {
         "query": query,
         "tags": "story",
-        "numericFilters": f"created_at_i>={start_ts},created_at_i<={end_ts}",
+        "numericFilters": f"created_at_i>={start_ts},created_at_i<={end_ts},points>=10",
         "hitsPerPage": 1000,
         "queryType": "prefixNone",
         "typoTolerance": "false",
@@ -58,6 +58,9 @@ def fetch(query: str) -> list[Article]:
         data = response.json()
 
         for hit in data["hits"]:
+            if not hit.get("url"):
+                continue
+
             results.append(
                 {
                     "title": hit.get("title"),
@@ -72,6 +75,5 @@ def fetch(query: str) -> list[Article]:
 
 
 def filter_articles(articles: list[Article]) -> list[Article]:
-    data = [article for article in articles if article["url"] is not None]
-    ranked = sorted(data, key=lambda a: a["points"], reverse=True)
+    ranked = sorted(articles, key=lambda a: a["points"], reverse=True)
     return ranked[:5]
