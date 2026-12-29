@@ -50,6 +50,10 @@ sequenceDiagram
     - AI : https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story
     - Python : https://hn.algolia.com/api/v1/search_by_date?query=Python&tags=story
     - Rust : https://hn.algolia.com/api/v1/search_by_date?query=Rust&tags=story
+- GitHub
+    - Python : https://api.github.com/search/repositories?q=language:Python
+    - Rust : https://api.github.com/search/repositories?q=language:Rust
+    - Go : https://api.github.com/search/repositories?q=language:Go
 
 ## Setup
 
@@ -135,6 +139,7 @@ daily-summary/
         ├── models.py
         ├── sources/
         │   ├── __init__.py
+        │   ├── github.py
         │   └── hacker_news.py
         ├── crawl.py
         ├── store.py
