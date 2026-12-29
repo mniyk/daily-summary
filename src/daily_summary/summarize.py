@@ -3,7 +3,7 @@ from contextlib import closing
 
 from crewai import LLM, Agent, Crew, Process, Task
 
-from daily_summary import config, store
+from daily_summary import config, notify, store
 
 logger = logging.getLogger(__name__)
 
@@ -89,10 +89,15 @@ def summarize_article(crew: Crew, title: str, content: str | None) -> str | None
 
 
 def summarize() -> None:
+    if not config.DISCORD_WEBHOOK_URL:
+        raise RuntimeError("DISCORD_WEBHOOK_URL is not set")
+
     crew = create_crew()
 
     with closing(store.connect()) as conn:
         for article in store.load_unnotified(conn):
             logger.info("Summarizing: %s", article["title"])
             summary = summarize_article(crew, article["title"], article["content"])
-            print(f"[{article['topic']}] {article['title']}\n{summary}\n")
+
+            if notify.send(article, summary):
+                store.mark_notified(conn, article["story_id"])

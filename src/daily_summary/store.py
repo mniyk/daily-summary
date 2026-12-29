@@ -30,6 +30,12 @@ WHERE notified_at IS NULL
 ORDER BY topic, points DESC
 """
 
+MARK_NOTIFIED = """
+UPDATE articles
+SET notified_at = CURRENT_TIMESTAMP
+WHERE story_id = ?
+"""
+
 
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(exist_ok=True)
@@ -48,3 +54,8 @@ def save(
 
 def load_unnotified(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     return conn.execute(SELECT_UNNOTIFIED).fetchall()
+
+
+def mark_notified(conn: sqlite3.Connection, story_id: int) -> None:
+    with conn:
+        conn.execute(MARK_NOTIFIED, (story_id,))
