@@ -96,8 +96,8 @@ uv run python -m daily_summary.cli summarize
 ```
 **[AI] Title of the article**
 - https://example.com/article
-- https://news.ycombinator.com/item?id=...
-- 215 points
+- comments: https://news.ycombinator.com/item?id=...
+- points: 215
 
 Summary in 3-5 sentences
 ```
@@ -132,6 +132,7 @@ daily-summary/
         ├── __init__.py
         ├── cli.py
         ├── config.py
+        ├── models.py
         ├── sources/
         │   ├── __init__.py
         │   └── hacker_news.py

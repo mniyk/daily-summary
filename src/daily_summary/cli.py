@@ -3,8 +3,8 @@ import logging
 
 import typer
 
-from daily_summary import crawl as crawler
-from daily_summary import summarize as summarizer
+from daily_summary.crawl import Crawler
+from daily_summary.summarize import Summarizer
 
 app = typer.Typer()
 
@@ -21,13 +21,13 @@ def main() -> None:
 @app.command()
 def crawl() -> None:
     """Fetch yesterday's top stories and their content."""
-    asyncio.run(crawler.crawl())
+    asyncio.run(Crawler().run())
 
 
 @app.command()
 def summarize() -> None:
-    """Summarize the stored articles."""
-    summarizer.summarize()
+    """Summarize the stored articles and send them to Discord."""
+    Summarizer().run()
 
 
 if __name__ == "__main__":
