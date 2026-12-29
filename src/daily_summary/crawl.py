@@ -2,6 +2,7 @@ from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
 from crawl4ai.content_filter_strategy import PruningContentFilterLXML
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
+from daily_summary.sources.github import GitHub
 from daily_summary.sources.hacker_news import HackerNews
 from daily_summary.store import Store
 
@@ -17,13 +18,19 @@ class Crawler:
         )
 
     async def run(self) -> None:
+        sources = [
+            HackerNews(query="AI"),
+            HackerNews(query="Python"),
+            HackerNews(query="Rust"),
+            GitHub(language="Python"),
+            GitHub(language="Rust"),
+            GitHub(language="Go"),
+        ]
+
         with Store() as store:
             async with AsyncWebCrawler() as crawler:
-                for query in ["AI", "Python", "Rust"]:
-                    hn = HackerNews(query=query)
-                    articles = hn.run()
-
-                    for article in articles:
+                for source in sources:
+                    for article in source.run():
                         article.content = await self.fetch(crawler, article.url)
                         store.save(article)
 

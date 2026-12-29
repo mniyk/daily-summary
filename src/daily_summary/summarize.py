@@ -11,7 +11,7 @@ from daily_summary.store import Store
 logger = logging.getLogger(__name__)
 
 NO_CONTENT = "NO_CONTENT"
-MAX_CHARS = 30_000
+MAX_CHARS = 10_000
 
 ARTICLE = """
 題名: {title}
@@ -34,7 +34,13 @@ class Summarizer:
             for article in store.load():
                 if article.summary is None:
                     logger.info("Summarizing: %s", article.title)
-                    article.summary = self.summarize(article)
+
+                    try:
+                        article.summary = self.summarize(article)
+                    except Exception:
+                        logger.exception("Failed to summarize: %s", article.title)
+                        continue
+
                     store.update(article)
 
                 if self.notifier.send(article):
