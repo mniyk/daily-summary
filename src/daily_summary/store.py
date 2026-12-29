@@ -24,10 +24,17 @@ VALUES (:story_id, :topic, :title, :url, :points, :created_at, :content)
 ON CONFLICT (story_id) DO NOTHING
 """
 
+SELECT_UNNOTIFIED = """
+SELECT * FROM articles
+WHERE notified_at IS NULL
+ORDER BY topic, points DESC
+"""
+
 
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
     conn.execute(CREATE_TABLE)
     return conn
 
@@ -37,3 +44,7 @@ def save(
 ) -> None:
     with conn:
         conn.execute(INSERT, {**article, "topic": topic, "content": content})
+
+
+def load_unnotified(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    return conn.execute(SELECT_UNNOTIFIED).fetchall()
